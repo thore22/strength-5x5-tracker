@@ -5,7 +5,29 @@ import {
   type SessionLift,
   type Settings,
   type State,
+  type ReturnChange,
 } from "./model";
+import {
+  applyReturnPlan,
+  applyReturnPrescription,
+  finishReturnLift,
+} from "./return-training";
+export function acceptReturnPlan(
+  s: State,
+  changes: ReturnChange[],
+  volume: boolean,
+  now = new Date().toISOString(),
+): void {
+  applyReturnPlan(s, changes, volume, now);
+  for (const change of changes) {
+    changeWorkingWeight(s, change.exerciseId, change.weight);
+    const active = s.active?.lifts.find(
+      (l) => l.exercise.id === change.exerciseId,
+    );
+    if (active) applyReturnPrescription(s, active);
+  }
+  s.timerEnd = null;
+}
 const round = (n: number, step: number) =>
   Number((Math.round(n / step) * step).toFixed(6));
 export function tapWorkingSet(
@@ -217,7 +239,7 @@ export function startSession(
       const exercise = s.exercises.find((e) => e.id === p.exerciseId);
       if (!exercise) throw new Error("Unknown exercise in template.");
       const weight = s.progression[p.exerciseId]?.weight ?? 0;
-      return {
+      const lift: SessionLift = {
         exercise: structuredClone(exercise),
         prescription: structuredClone(p),
         prescribedWeight: weight,
@@ -228,6 +250,8 @@ export function startSession(
             ? warmups(weight, s.settings)
             : [],
       };
+      applyReturnPrescription(s, lift);
+      return lift;
     }),
   };
   s.timerEnd = null;
@@ -244,6 +268,7 @@ export function finishSession(
   record.completedAt = now;
   record.paused = false;
   for (const lift of record.lifts) {
+    if (finishReturnLift(s, lift, record.id)) continue;
     const result = progress(
       s.progression[lift.exercise.id] ?? initialLift(lift.prescribedWeight),
       lift,

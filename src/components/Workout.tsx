@@ -13,6 +13,7 @@ import WarmupSets from "./WarmupSets";
 import AccessorySwap from "./AccessorySwap";
 import AccessoryInfo from "./AccessoryInfo";
 import { accessoryOptions, accessorySwapBlock } from "../accessories";
+import { returnPrescription } from "../return-training";
 export default function Workout({
   data,
   change,
@@ -136,6 +137,8 @@ export default function Workout({
           Start Workout {choice} →
         </button>
         {data.templates[choice].map((p, i) => {
+          const plan = data.returnTraining.plans[p.exerciseId];
+          if (plan) p = returnPrescription(p, plan.stage);
           const ex = data.exercises.find((e) => e.id === p.exerciseId)!;
           return (
             <article
@@ -269,6 +272,12 @@ export default function Workout({
             {lift.replaced && (
               <p className="previous">
                 Replaces {lift.replaced.exercise.name} · Today only
+              </p>
+            )}
+            {lift.returnTraining && (
+              <p className="badge">
+                Return phase · Stage {lift.returnTraining.stage + 1} · Weight
+                held steady
               </p>
             )}
             <div className="lift-title">

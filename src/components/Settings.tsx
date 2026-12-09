@@ -449,7 +449,7 @@ export default function Settings({
                 setPending({
                   state,
                   exportedAt: state.lastBackup ?? state.createdAt,
-                  version: 3,
+                  version: state.schemaVersion,
                 });
               } catch (e) {
                 setError(String(e));

@@ -329,6 +329,11 @@ test("logging survives refresh and template changes preserve history", async ({
   await page
     .getByRole("button", { name: "Barbell Back Squat set 1", exact: true })
     .click();
+  // The UI reflects set changes only after the IndexedDB transaction commits.
+  // Wait for that acknowledgement before testing restoration after a restart.
+  await expect(
+    page.getByRole("button", { name: "Barbell Back Squat set 1", exact: true }),
+  ).toHaveClass("done");
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Barbell Back Squat set 1", exact: true }),

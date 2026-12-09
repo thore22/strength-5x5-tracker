@@ -2,7 +2,7 @@ import { migrateState } from "./validation";
 import type { State } from "./model";
 export interface Backup {
   format: "strength-tracker";
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
   exportedAt: string;
   checksum?: string;
   data: unknown;
@@ -24,7 +24,7 @@ export async function makeBackup(
   return JSON.stringify(
     {
       format: "strength-tracker",
-      version: 3,
+      version: 4,
       exportedAt: now,
       checksum: await checksum(data),
       data,
@@ -47,7 +47,7 @@ export async function parseBackup(
   if (
     !b ||
     b.format !== "strength-tracker" ||
-    ![1, 2, 3].includes(b.version) ||
+    ![1, 2, 3, 4].includes(b.version) ||
     !Number.isFinite(Date.parse(b.exportedAt))
   )
     throw new Error("Unsupported or invalid Strength backup.");

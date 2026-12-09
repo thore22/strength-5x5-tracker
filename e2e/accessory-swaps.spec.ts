@@ -84,7 +84,7 @@ test("accessory sheet is accessible, persists offline, restores from backup and 
   const path = testInfo.outputPath("swapped-session.json");
   await (await download).saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
-  expect(backup.version).toBe(3);
+  expect(backup.version).toBe(4);
   expect(backup.data.active.lifts[4].replaced.exercise.id).toBe("leg-raise");
   expect(backup.data.templates.A[4].exerciseId).toBe("leg-raise");
   await page.getByRole("button", { name: "Workout", exact: true }).click();
