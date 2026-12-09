@@ -6,6 +6,7 @@ import Workout from "./components/Workout";
 import Settings from "./components/Settings";
 import Progress from "./components/Progress";
 import Recovery from "./components/Recovery";
+import ReturnTraining from "./components/ReturnTraining";
 import { backupDue } from "./backup";
 import { activateUpdate, updateAvailable } from "./pwa";
 import { appearanceVariables } from "./appearance";
@@ -184,7 +185,10 @@ export default function App() {
               : page}
           </h1>
           {page === "Workout" && (
-            <Workout data={data} change={change} busy={busy} />
+            <>
+              <ReturnTraining data={data} change={change} busy={busy} />
+              <Workout data={data} change={change} busy={busy} />
+            </>
           )}
           {page === "Program" && (
             <Program data={data} change={change} busy={busy} />

@@ -55,10 +55,12 @@ export interface SessionLift {
   skipped: boolean;
   outcome?: "success" | "failure" | "skipped";
   deload?: boolean;
+  returnTraining?: { planId: string; stage: 0 | 1 | 2; normal: Prescription };
   replaced?: {
     exercise: Exercise;
     prescription: Prescription;
     prescribedWeight: number;
+    returnTraining?: { planId: string; stage: 0 | 1 | 2; normal: Prescription };
   };
 }
 export interface Session {
@@ -82,7 +84,8 @@ export interface Settings {
   secondaryColor?: string;
 }
 export interface State {
-  schemaVersion: 3;
+  schemaVersion: 4;
+  returnTraining: ReturnTraining;
   exercises: Exercise[];
   templates: { A: Prescription[]; B: Prescription[] };
   progression: Record<string, LiftState>;
@@ -96,6 +99,39 @@ export interface State {
   reminderDismissedAt: string | null;
   createdAt: string;
 }
+export interface ReturnChange {
+  exerciseId: string;
+  period: string;
+  previousWeight: number;
+  weight: number;
+  percent: number;
+  step: number;
+}
+export interface ReturnTraining {
+  dismissedPeriod: string | null;
+  handled: Record<string, string>;
+  events: {
+    id: string;
+    acceptedAt: string;
+    activeSessionId: string | null;
+    volume: boolean;
+    changes: ReturnChange[];
+  }[];
+  plans: Record<
+    string,
+    {
+      planId: string;
+      stage: 0 | 1 | 2;
+      readySessionId: string | null;
+    }
+  >;
+}
+export const emptyReturnTraining = (): ReturnTraining => ({
+  dismissedPeriod: null,
+  handled: {},
+  events: [],
+  plans: {},
+});
 export const rule = (mode: Rule["mode"] = "linear"): Rule => ({
   mode,
   increment: 2.5,

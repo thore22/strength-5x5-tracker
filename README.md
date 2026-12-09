@@ -12,6 +12,7 @@ No account, subscription, advertisements, or analytics are required. Your traini
 - **Flexible programs:** Add, replace, remove, and reorder exercises; create custom exercises; and configure sets, rep ranges, rest periods, and starting weights. Supports barbells, dumbbells, machines, bodyweight, assisted exercises, and timed holds.
 - **Set-by-set logging:** Tap to record sets, correct reps, edit individual loads, add session notes, and see previous performance. Pause and resume an unfinished workout, including after reopening the app.
 - **Progression guidance:** Configurable weight increases, progression frequency, deload rules, and manual control. Accessories suggest a weight increase when every set reaches the top of its rep range.
+- **Return to training:** Review inactivity per exercise, adjust a conservative load recommendation, and preview before applying. An optional recovery-confirmed volume phase holds weight through reduced sets before normal progression resumes.
 - **Warm-ups and rest timers:** Suggested warm-ups for core barbell exercises, separate completion controls, editable warm-up prescriptions, and an adjustable rest timer.
 - **Accessory alternatives:** Swap an unstarted accessory for a curated alternative during a workout. Changes apply only to that session. Exercise information includes offline descriptions and links to technique searches.
 - **History and progress:** Review completed workouts, exercise charts, and personal records. Edit historical sets with explicit control over recalculating future targets, or export history as CSV.
@@ -90,7 +91,7 @@ The app reminds you after three completed workouts or seven days since the last 
 
 Restore replaces the current training state rather than merging it. Only validated backups are accepted, and replacement happens in one atomic transaction. A local recovery snapshot of the previous state is retained; use **Preview pre-restore recovery snapshot** in **Storage & recovery** to inspect it before restoring. This local snapshot is also vulnerable to cleared browser storage.
 
-Current exports use backup version 3. Supported version 1 and 2 backups migrate on import; invalid files and unknown future versions are rejected. Current backups include a SHA-256 check for accidental corruption, which does not establish authenticity. Program edits preserve the exercise and configuration snapshots captured in completed and active sessions.
+Current exports use backup version 4, including return plans, handled inactivity periods, phase progress and temporary prescription snapshots. Supported version 1, 2 and 3 backups migrate on import; invalid files and unknown future versions are rejected. Current backups include a SHA-256 check for accidental corruption, which does not establish authenticity. Program edits preserve the exercise and configuration snapshots captured in completed and active sessions. Older app versions reject v4 backups rather than discard the new state.
 
 ## Platform notes
 

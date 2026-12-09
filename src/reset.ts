@@ -1,4 +1,4 @@
-import { initialLift, type State } from "./model";
+import { emptyReturnTraining, initialLift, type State } from "./model";
 
 export function resetProgress(state: State): void {
   state.history = [];
@@ -10,4 +10,5 @@ export function resetProgress(state: State): void {
   state.lastBackup = null;
   state.workoutsSinceBackup = 0;
   state.reminderDismissedAt = null;
+  state.returnTraining = emptyReturnTraining();
 }

@@ -291,7 +291,7 @@ describe("curated in-workout accessory swaps", () => {
     await saveState(s, 0, name);
     expect((await loadState(name)).state).toEqual(s);
     const backup = await makeBackup(s);
-    expect(JSON.parse(backup).version).toBe(3);
+    expect(JSON.parse(backup).version).toBe(4);
     const restored = (await parseBackup(backup)).state;
     const before = freshState();
     await saveState(before, 1, name);

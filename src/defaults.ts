@@ -1,5 +1,6 @@
 import {
   initialLift,
+  emptyReturnTraining,
   rule,
   type Equipment,
   type Exercise,
@@ -257,7 +258,8 @@ export function freshState(): State {
   ];
   B[2].rule.increment = 5;
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    returnTraining: emptyReturnTraining(),
     exercises: structuredClone(catalog),
     templates: { A, B },
     progression: Object.fromEntries(

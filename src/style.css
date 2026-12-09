@@ -705,3 +705,31 @@ select:focus-visible {
     padding: 18px;
   }
 }
+.return-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.return-select input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.return-stage {
+  border-top: 1px solid var(--border, #333d2c);
+  padding: 18px 0;
+}
+.return-stage button {
+  width: 100%;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+input[type="range"] {
+  min-height: 44px;
+  width: 100%;
+}

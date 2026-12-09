@@ -1,4 +1,5 @@
 import { catalog } from "./defaults";
+import { applyReturnPrescription, returnPrescription } from "./return-training";
 import {
   rule,
   type Exercise,
@@ -135,25 +136,40 @@ export function accessoryOptions(s: State, index: number): AccessoryOption[] {
     if (!exercise || !isCatalogExercise(exercise) || !s.progression[id])
       return [];
     const [sets, minReps, maxReps] = targets[id];
+    const normal = original
+      ? (planned.returnTraining?.normal ?? planned.prescription)
+      : null;
+    const plan = s.returnTraining.plans[id];
+    const adjustedDuringSession =
+      original &&
+      s.returnTraining.events.some(
+        (event) =>
+          event.activeSessionId === active.id &&
+          event.changes.some((change) => change.exerciseId === id),
+      );
+    const p: Prescription = normal
+      ? structuredClone(normal)
+      : {
+          exerciseId: id,
+          core: false,
+          sets,
+          minReps,
+          maxReps,
+          rest: planned.prescription.rest,
+          rule: rule(
+            ["bodyweight", "timed"].includes(exercise.equipment)
+              ? "manual"
+              : "double",
+          ),
+        };
     return [
       {
         exercise: structuredClone(exercise),
-        prescription: original
-          ? structuredClone(planned.prescription)
-          : {
-              exerciseId: id,
-              core: false,
-              sets,
-              minReps,
-              maxReps,
-              rest: planned.prescription.rest,
-              rule: rule(
-                ["bodyweight", "timed"].includes(exercise.equipment)
-                  ? "manual"
-                  : "double",
-              ),
-            },
-        weight: original ? planned.prescribedWeight : s.progression[id].weight,
+        prescription: plan ? returnPrescription(p, plan.stage) : p,
+        weight:
+          original && !adjustedDuringSession
+            ? planned.prescribedWeight
+            : s.progression[id].weight,
         previous: previousPerformance(s, id),
         reason: group.reason,
         original,
@@ -193,6 +209,7 @@ export function swapAccessory(
       exercise: lift.exercise,
       prescription: lift.prescription,
       prescribedWeight: lift.prescribedWeight,
+      ...(lift.returnTraining ? { returnTraining: lift.returnTraining } : {}),
     },
   );
   s.active.lifts[index] = {
@@ -207,6 +224,22 @@ export function swapAccessory(
     skipped: false,
     ...(option.original ? {} : { replaced: planned }),
   };
+  // Options show temporary volume, while the stored normal snapshot remains intact.
+  const replacement = s.active.lifts[index];
+  if (option.original) {
+    replacement.prescription = structuredClone(
+      planned.returnTraining?.normal ?? planned.prescription,
+    );
+  } else {
+    const [sets, minReps, maxReps] = targets[exerciseId];
+    replacement.prescription = {
+      ...replacement.prescription,
+      sets,
+      minReps,
+      maxReps,
+    };
+  }
+  applyReturnPrescription(s, replacement);
   // Like the working-weight editor, save only this exercise's own target.
   const progression = s.progression[exerciseId];
   if (progression.weight !== weight) progression.suggestion = null;
